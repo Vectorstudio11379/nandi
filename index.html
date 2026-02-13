@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Be My Valentine?</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff3f6;
+        --card: #ffffff;
+        --accent: #ff4d6d;
+        --accent-dark: #e63e5c;
+        --yes: #1fbe4f;
+        --yes-dark: #189a41;
+        --no: #e53935;
+        --no-dark: #c62828;
+        --text: #2b2b2b;
+        --muted: #6b6b6b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        background: radial-gradient(circle at top, #ffe3ea 0%, var(--bg) 45%);
+        color: var(--text);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .card {
+        width: min(92vw, 560px);
+        background: var(--card);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 20px 60px rgba(255, 77, 109, 0.2);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 80% 0%, rgba(255, 77, 109, 0.12), transparent 45%);
+        pointer-events: none;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: clamp(30px, 6vw, 42px);
+      }
+
+      p {
+        margin: 0 0 20px;
+        color: var(--muted);
+      }
+
+      .stage {
+        position: relative;
+        height: 190px;
+        border-radius: 16px;
+        border: 2px dashed rgba(255, 77, 109, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        background: rgba(255, 245, 247, 0.8);
+      }
+
+      .btn {
+        border: none;
+        padding: 18px 42px;
+        border-radius: 999px;
+        font-size: 20px;
+        cursor: pointer;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        font-weight: 600;
+        min-width: 140px;
+      }
+
+      .btn:focus-visible {
+        outline: 3px solid rgba(255, 77, 109, 0.5);
+        outline-offset: 2px;
+      }
+
+      .btn-yes {
+        background: var(--yes);
+        color: #fff;
+        box-shadow: 0 10px 25px rgba(31, 190, 79, 0.35);
+      }
+
+      .btn-yes:hover {
+        transform: translateY(-2px) scale(1.02);
+        background: var(--yes-dark);
+      }
+
+      .btn-no {
+        background: var(--no);
+        color: #fff;
+        position: static;
+      }
+
+      .btn-no.wiggle {
+        animation: wiggle 0.25s ease;
+      }
+
+      .btn-no.dodging {
+        position: fixed;
+        left: 60%;
+        top: 55%;
+        background: var(--no-dark);
+        z-index: 10;
+      }
+
+      .btn-yes.glow {
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+
+      .note {
+        margin-top: 18px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .stats {
+        margin-top: 6px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .sticker-view {
+        min-height: 220px;
+        display: grid;
+        gap: 16px;
+        place-items: center;
+      }
+
+      .sticker-title {
+        font-size: 18px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+      }
+
+      .sticker-image {
+        width: min(70vw, 260px);
+        height: auto;
+        border-radius: 18px;
+        border: 2px solid #2b2b2b;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+      }
+
+      .back-btn {
+        min-width: 140px;
+      }
+
+      .celebrate {
+        animation: pop 0.6s ease;
+      }
+
+      @keyframes pop {
+        0% {
+          transform: scale(0.98);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      @keyframes wiggle {
+        0% {
+          transform: translateX(0) rotate(0);
+        }
+        25% {
+          transform: translateX(-4px) rotate(-2deg);
+        }
+        50% {
+          transform: translateX(4px) rotate(2deg);
+        }
+        100% {
+          transform: translateX(0) rotate(0);
+        }
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(31, 190, 79, 0.45);
+        }
+        70% {
+          box-shadow: 0 0 0 12px rgba(31, 190, 79, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(31, 190, 79, 0);
+        }
+      }
+
+      .heart {
+        position: absolute;
+        font-size: 18px;
+        pointer-events: none;
+        animation: floatUp 1.6s ease forwards;
+        opacity: 0.85;
+      }
+
+      @keyframes floatUp {
+        0% {
+          transform: translateY(0) scale(0.9);
+          opacity: 0.9;
+        }
+        100% {
+          transform: translateY(-70px) scale(1.3);
+          opacity: 0;
+        }
+      }
+
+      @media (max-width: 600px) {
+        body {
+          padding: 16px;
+        }
+
+        .card {
+          padding: 22px;
+        }
+
+        .stage {
+          height: 160px;
+          gap: 12px;
+        }
+
+        .btn {
+          padding: 14px 28px;
+          font-size: 18px;
+          min-width: 120px;
+        }
+
+        .sticker-title {
+          font-size: 16px;
+        }
+
+        .sticker-image {
+          width: min(80vw, 230px);
+        }
+      }
+
+      @media (max-width: 420px) {
+        h1 {
+          font-size: clamp(26px, 8vw, 36px);
+        }
+
+        .stage {
+          height: 150px;
+        }
+
+        .btn {
+          padding: 12px 24px;
+          font-size: 17px;
+          min-width: 110px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" id="card">
+      <section id="mainView">
+        <h1>Will you be my Valentine?</h1>
+        <p>Choose wisely. The universe is watching, and it is petty.</p>
+        <div class="stage" id="stage">
+          <button class="btn btn-yes" id="yesBtn">Yes</button>
+          <button class="btn btn-no" id="noBtn">No</button>
+        </div>
+        <div class="note" id="message">Tip: the no button is shy.</div>
+        <div class="stats" id="stats">No attempts: 0</div>
+      </section>
+      <section class="sticker-view" id="stickerView" hidden>
+        <div class="sticker-title">Stop Messing With Me 😼</div>
+        <img
+          src="assets/sticker.png"
+          alt="Cat with a toy gun sticker"
+          class="sticker-image"
+        />
+        <button class="btn btn-yes back-btn" id="backBtn">Back</button>
+      </section>
+    </main>
+
+    <script>
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+      const stage = document.getElementById("stage");
+      const message = document.getElementById("message");
+      const stats = document.getElementById("stats");
+      const card = document.getElementById("card");
+      const mainView = document.getElementById("mainView");
+      const stickerView = document.getElementById("stickerView");
+      const backBtn = document.getElementById("backBtn");
+      let noAttempts = 0;
+      let yesGlowOn = false;
+      let noIsDodging = false;
+      let yesScale = 1;
+
+      const taunts = [
+        "Nice try. That button is training for the Olympics.",
+        "Oops, it slipped. Again.",
+        "The NO button said, 'Not today.'",
+        "You're gonna have to do better than that.",
+        "Plot twist: it's allergic to the cursor.",
+        "It keeps teleporting. Magic."
+      ];
+
+      function clamp(value, min, max) {
+        return Math.min(Math.max(value, min), max);
+      }
+
+      function moveNoButton() {
+        const buttonRect = noBtn.getBoundingClientRect();
+        const maxX = Math.max(0, window.innerWidth - buttonRect.width);
+        const maxY = Math.max(0, window.innerHeight - buttonRect.height);
+        const stickerThreshold = window.innerWidth <= 600 ? 3 : 8;
+
+        let nextLeft = 0;
+        let nextTop = 0;
+
+        for (let attempt = 0; attempt < 20; attempt += 1) {
+          const candidateLeft = Math.random() * maxX;
+          const candidateTop = Math.random() * maxY;
+          nextLeft = candidateLeft;
+          nextTop = candidateTop;
+          break;
+        }
+
+        if (!noIsDodging) {
+          noBtn.classList.add("dodging");
+          noIsDodging = true;
+        }
+
+        noBtn.style.left = `${clamp(nextLeft, 0, maxX)}px`;
+        noBtn.style.top = `${clamp(nextTop, 0, maxY)}px`;
+
+        noBtn.classList.remove("wiggle");
+        void noBtn.offsetWidth;
+        noBtn.classList.add("wiggle");
+
+        noAttempts += 1;
+        const taunt = taunts[noAttempts % taunts.length];
+        message.textContent = taunt;
+        stats.textContent = `No attempts: ${noAttempts}`;
+        yesScale = Math.min(1.35, 1 + noAttempts * 0.03);
+        yesBtn.style.transform = `scale(${yesScale})`;
+
+        if (noAttempts >= 3 && !yesGlowOn) {
+          yesBtn.classList.add("glow");
+          yesGlowOn = true;
+        }
+
+        if (noAttempts >= stickerThreshold) {
+          mainView.hidden = true;
+          stickerView.hidden = false;
+        }
+      }
+
+      noBtn.addEventListener("mouseenter", moveNoButton);
+      noBtn.addEventListener("pointerenter", moveNoButton);
+
+      stage.addEventListener("mousemove", (event) => {
+        if (Math.random() < 0.12) {
+          spawnHeart(event.clientX, event.clientY);
+        }
+      });
+
+      function spawnHeart(clientX, clientY) {
+        const stageRect = stage.getBoundingClientRect();
+        const heart = document.createElement("span");
+        heart.className = "heart";
+        heart.textContent = Math.random() > 0.5 ? "💖" : "✨";
+        const left = clamp(clientX - stageRect.left, 10, stageRect.width - 10);
+        const top = clamp(clientY - stageRect.top, 10, stageRect.height - 10);
+        heart.style.left = `${left}px`;
+        heart.style.top = `${top}px`;
+        stage.appendChild(heart);
+        setTimeout(() => heart.remove(), 1600);
+      }
+
+      const whatsappNumber = "2349024117997";
+      const whatsappMessage = "I will be your Valentine.";
+
+      yesBtn.addEventListener("click", () => {
+        const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
+        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        message.textContent = "Yay! You just made my heart do cartwheels. ❤️";
+        card.classList.remove("celebrate");
+        void card.offsetWidth;
+        card.classList.add("celebrate");
+        noBtn.style.display = "none";
+        yesBtn.classList.remove("glow");
+        for (let i = 0; i < 12; i += 1) {
+          const stageRect = stage.getBoundingClientRect();
+          const x = stageRect.left + Math.random() * stageRect.width;
+          const y = stageRect.top + Math.random() * stageRect.height;
+          spawnHeart(x, y);
+        }
+      });
+
+      yesBtn.addEventListener("mouseenter", () => {
+        if (!noIsDodging) {
+          return;
+        }
+        const yesRect = yesBtn.getBoundingClientRect();
+        const noRect = noBtn.getBoundingClientRect();
+        const dx = noRect.left - yesRect.left;
+        const dy = noRect.top - yesRect.top;
+        const pushX = dx === 0 ? (Math.random() > 0.5 ? 80 : -80) : dx * 0.5;
+        const pushY = dy === 0 ? (Math.random() > 0.5 ? 60 : -60) : dy * 0.5;
+        const maxX = Math.max(0, window.innerWidth - noRect.width);
+        const maxY = Math.max(0, window.innerHeight - noRect.height);
+        noBtn.style.left = `${clamp(noRect.left + pushX, 0, maxX)}px`;
+        noBtn.style.top = `${clamp(noRect.top + pushY, 0, maxY)}px`;
+      });
+
+      backBtn.addEventListener("click", () => {
+        stickerView.hidden = true;
+        mainView.hidden = false;
+        noAttempts = 0;
+        stats.textContent = "No attempts: 0";
+        message.textContent = "Tip: the no button is shy.";
+        yesBtn.classList.remove("glow");
+        yesGlowOn = false;
+        noBtn.style.display = "";
+        noBtn.classList.remove("dodging");
+        noBtn.style.left = "";
+        noBtn.style.top = "";
+        noIsDodging = false;
+        yesScale = 1;
+        yesBtn.style.transform = "";
+      });
+
+      window.addEventListener("resize", () => {
+        moveNoButton();
+      });
+    </script>
+  </body>
+</html>
